@@ -13,7 +13,7 @@
 
 ## Contents
 
-1. [Problem](#problem) · 2. [Who it's for](#who-its-for) · 3. [Features](#features) · 4. [Quick start (Docker)](#quick-start-docker) · 5. [Language: Hindi or English](#language-hindi-or-english) · 6. [Demo workflow](#demo-workflow) · 7. [Sample voice commands](#sample-voice-commands) · 8. [Local development](#local-development) · 9. [Environment variables](#environment-variables) · 10. [Architecture](#architecture) · 11. [Data and sample data](#data-and-sample-data) · 12. [API](#api) · 13. [Folder structure](#folder-structure) · 14. [Testing](#testing) · 15. [Known limitations](#known-limitations)
+1. [Problem](#problem) · 2. [Who it's for](#who-its-for) · 3. [Features](#features) · 4. [Quick start (Docker)](#quick-start-docker) · 5. [Language: Hindi or English](#language-hindi-or-english) · 6. [Demo workflow](#demo-workflow) · 7. [Sample voice commands](#sample-voice-commands) · 8. [Local development](#local-development) · 9. [Environment variables](#environment-variables) · 10. [Deploy on Railway](#deploy-on-railway) · 11. [Architecture](#architecture) · 12. [Data and sample data](#data-and-sample-data) · 13. [API](#api) · 14. [Folder structure](#folder-structure) · 15. [Testing](#testing) · 16. [Known limitations](#known-limitations)
 
 ## Problem
 
@@ -156,8 +156,20 @@ Dev builds also include `/design-system`, a live reference of every design token
 | `VITE_API_BASE_URL` | empty → same-origin `/api` | client build | Only if the API is hosted elsewhere |
 | `VITE_DEV_API_TARGET` | `http://localhost:$PORT` | Vite dev server | Where the dev proxy sends `/api` |
 | `APP_PORT` | `8088` | compose | Host port for the app |
+| `CLIENT_DIST_PATH` | unset (root `Dockerfile`: `/app/public`) | server | Built client for the server to serve itself; only used by the single-container deploy |
 
 There are **no API keys or secrets**: speech recognition and synthesis run in the browser, and the parser runs on the server. The interface language is a per-device setting in the app, not an environment variable.
+
+## Deploy on Railway
+
+Railway runs the app as **one service**: the root [`Dockerfile`](Dockerfile) builds the React client and the Express server serves both `/api` and the client. ([`railway.json`](railway.json) selects that Dockerfile and sets the `/api/health` health check.) `docker compose up` is unchanged and doesn't use these files.
+
+1. On [railway.com](https://railway.com), **New Project → Deploy from GitHub repo** and pick this repo.
+2. In the service, **add a volume** mounted at **`/app/data`**. Without it the SQLite database is wiped on every deploy.
+3. **Settings → Networking → Generate Domain.** Railway serves it over https, which the microphone needs.
+4. Optional: set `VITE_SHOP_NAME` under **Variables**, then redeploy.
+
+Railway sets `PORT` itself; don't set it. The first start loads the sample data (`SEED_ON_EMPTY=true`). Use one replica only: SQLite on a volume can't be shared.
 
 ## Architecture
 
@@ -247,6 +259,7 @@ curl -s -X POST localhost:8088/api/sales/preview -H 'Content-Type: application/j
 ```
 rupeebook/
 ├── docker-compose.yml        client (nginx) + server (Node) + named volume
+├── Dockerfile, railway.json  single-container deploy (Railway): server also serves the client
 ├── .env.example              every variable, all optional
 ├── client/                   React app
 │   ├── Dockerfile, nginx.conf
