@@ -1,0 +1,5 @@
+# Same line endings on every checkout, so container configs (nginx.conf,
+# Dockerfiles, SQL migrations) are never converted to CRLF on Windows clones.
+* text=auto eol=lf
+*.db binary
+*.png binary

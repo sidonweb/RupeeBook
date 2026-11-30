@@ -1,0 +1,15 @@
+{
+  "name": "rupeebook",
+  "private": true,
+  "description": "Voice-first bookkeeping for Indian small businesses",
+  "scripts": {
+    "setup": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -k -n server,client -c blue,green \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "test": "npm --prefix server test",
+    "build": "npm --prefix client run build",
+    "db:reset": "npm --prefix server run db:reset"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

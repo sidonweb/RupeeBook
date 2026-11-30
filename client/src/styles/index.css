@@ -1,0 +1,114 @@
+@import 'tailwindcss';
+
+/*
+  RupeeBook design tokens. docs/design-system.md explains when to use what.
+  Components use these names only, never raw hex values.
+*/
+@theme {
+  /* System fonts on purpose: Android ships Roboto + Noto Sans Devanagari, and a
+     web font is a download cheap phones on slow data shouldn't have to make. */
+  --font-sans: 'Noto Sans', 'Noto Sans Devanagari', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Pixel breakpoints: rem in media queries ignores our 17px root and would drift. */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+
+  /* Neutrals: warm paper rather than cold grey, so it reads like a ledger. */
+  --color-page: #f6f5f1;
+  --color-surface: #ffffff;
+  --color-sunken: #eeece6;
+  --color-line: #e2dfd7;
+  --color-line-strong: #c9c4b9;
+  --color-ink: #1a1f26;
+  --color-ink-muted: #565e6b;
+  --color-ink-subtle: #7d8592;
+
+  /* Primary: deep indigo-blue. Navigation, primary actions, links. */
+  --color-brand-50: #edf2f8;
+  --color-brand-100: #d6e2f0;
+  --color-brand-500: #2f63a0;
+  --color-brand-600: #24548a;
+  --color-brand-700: #1c426e;
+  --color-brand-800: #15324f;
+
+  /* Secondary: marigold. Reserved for the voice assistant so the mic is always
+     the one warm thing on screen. Text on it is ink, not white. */
+  --color-marigold-100: #fff1d6;
+  --color-marigold-400: #f5b82e;
+  --color-marigold-500: #e9a100;
+  --color-marigold-700: #8f5e00;
+
+  /* Status. In ledgers: success = money in, danger = to collect (लेना),
+     warning = to pay (देना) and low stock. */
+  --color-success: #12704f;
+  --color-success-soft: #e2f3ea;
+  --color-danger: #b42318;
+  --color-danger-soft: #fcebe9;
+  --color-warning: #a64b07;
+  --color-warning-soft: #fdf0e4;
+
+  /* Type scale, rem against the 17px root. Devanagari matras need roomier
+     line heights than Latin text. */
+  --text-display: 2rem;
+  --text-display--line-height: 1.15;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.3;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.4;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  /* Borders do most of the separating; shadows only for things that float. */
+  --shadow-raised: 0 1px 2px rgb(26 31 38 / 0.08), 0 4px 12px rgb(26 31 38 / 0.08);
+  --shadow-overlay: 0 -4px 32px rgb(26 31 38 / 0.18);
+
+  --animate-listening: listening 1.6s ease-out infinite;
+
+  @keyframes listening {
+    0% { box-shadow: 0 0 0 0 rgb(180 35 24 / 0.35); }
+    100% { box-shadow: 0 0 0 18px rgb(180 35 24 / 0); }
+  }
+}
+
+@layer base {
+  html {
+    /* Slightly larger base so every rem-based size scales up for readability. */
+    font-size: 17px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-page text-body text-ink font-sans antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-brand-500;
+  }
+
+  /* Native <dialog> backdrop; see components/ui/Sheet.jsx */
+  dialog::backdrop {
+    background: rgb(26 31 38 / 0.45);
+  }
+}
+
+@utility amount {
+  /* Digits line up in columns of money. */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@utility scrollbar-none {
+  /* Sideways chip rows: phones overlay scrollbars anyway, desktop shows a heavy bar. */
+  scrollbar-width: none;
+}
